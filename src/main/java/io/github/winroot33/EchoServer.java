@@ -4,19 +4,38 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
+/**
+ * Класс для запуска эхо сервера
+ */
 public class EchoServer {
 
-    public void start(int portNumber) throws IOException {
+    private final ConnectionExecutor connectionExecutor;
+    private final int port;
 
-        try (ServerSocket serverSocket = new ServerSocket(portNumber)) {
+    /**
+     * Создание эхо сервера
+     *
+     * @param port           номер порта для сервера
+     * @param maxConnections количество потоков для FixedThreadPool
+     */
+    public EchoServer(int port, int maxConnections) {
+        this.port = port;
+        this.connectionExecutor = new ConnectionExecutor(maxConnections);
+    }
+
+    /**
+     * Запуск эхо сервера
+     */
+    public void start() throws IOException {
+
+        try (ServerSocket serverSocket = new ServerSocket(port)) {
             System.out.println("Server started");
             while (true) {
                 Socket clientSocket = serverSocket.accept();
-                var serverThread = new EchoServerThread(clientSocket);
-                serverThread.start();
-
-                System.out.printf("Thread: %s started\n",serverThread.getName());
+                connectionExecutor.executeConnection(clientSocket);
             }
+        } finally {
+            connectionExecutor.shutdownGracefully();
         }
     }
 }
