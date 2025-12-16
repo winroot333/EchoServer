@@ -4,7 +4,7 @@ import java.io.IOException;
 
 public class Main {
     public static void main(String[] args) throws IOException {
-        EchoServer server = new EchoServer(23, 10);
+        EchoServer server = new EchoServer(7, 10);
         server.start();
     }
 }
